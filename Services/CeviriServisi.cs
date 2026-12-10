@@ -17,7 +17,8 @@ public class CeviriServisi
         Timeout = TimeSpan.FromSeconds(12)
     };
 
-    private const string ApiTemelUrl = "https://api.mymemory.translated.net/get";
+    private const string ApiTemelUrlHttps = "https://api.mymemory.translated.net/get";
+    private const string ApiTemelUrlHttp = "http://api.mymemory.translated.net/get";
 
     /// <summary>
     /// Çevrimdışı / ağ hatası durumunu test etmek veya simüle etmek için kullanılabilir.
@@ -67,77 +68,38 @@ public class CeviriServisi
             }
 
             string kodlanmisMetin = Uri.EscapeDataString(metin.Trim());
-            string istekUrl = $"{ApiTemelUrl}?q={kodlanmisMetin}&langpair={Uri.EscapeDataString(kaynakDilKodu)}|{Uri.EscapeDataString(hedefDilKodu)}";
+            string sorgu = $"?q={kodlanmisMetin}&langpair={Uri.EscapeDataString(kaynakDilKodu)}|{Uri.EscapeDataString(hedefDilKodu)}";
 
-            using HttpResponseMessage yanit = await _httpClient.GetAsync(istekUrl, iptalBelirteci);
-            string jsonIcerik = await yanit.Content.ReadAsStringAsync(iptalBelirteci);
-
-            if (!yanit.IsSuccessStatusCode)
+            HttpResponseMessage yanit;
+            try
             {
-                return CeviriSonucu.Hata(
-                    metin,
-                    kaynakDilKodu,
-                    hedefDilKodu,
-                    $"Çeviri servisi HTTP {(int)yanit.StatusCode} ({yanit.ReasonPhrase}) hatası döndürdü.",
-                    kronometre.ElapsedMilliseconds);
+                yanit = await _httpClient.GetAsync(ApiTemelUrlHttps + sorgu, iptalBelirteci);
+            }
+            catch (HttpRequestException ex) when (
+                ex.HttpRequestError == HttpRequestError.SecureConnectionError ||
+                ex.Message.Contains("SSL", StringComparison.OrdinalIgnoreCase) ||
+                ex.InnerException is System.Security.Authentication.AuthenticationException)
+            {
+                // Kurumsal/okul ağı TLS sertifika proxy'si HTTPS'i engellediğinde HTTP uç noktasına geri düş
+                yanit = await _httpClient.GetAsync(ApiTemelUrlHttp + sorgu, iptalBelirteci);
             }
 
-            using JsonDocument doc = JsonDocument.Parse(jsonIcerik);
-            JsonElement kok = doc.RootElement;
-
-            int durumKodu = 200;
-            if (kok.TryGetProperty("responseStatus", out JsonElement statusProp))
+            using (yanit)
             {
-                if (statusProp.ValueKind == JsonValueKind.Number && statusProp.TryGetInt32(out int parsedStatus))
+                string jsonIcerik = await yanit.Content.ReadAsStringAsync(iptalBelirteci);
+
+                if (!yanit.IsSuccessStatusCode)
                 {
-                    durumKodu = parsedStatus;
+                    return CeviriSonucu.Hata(
+                        metin,
+                        kaynakDilKodu,
+                        hedefDilKodu,
+                        $"Çeviri servisi HTTP {(int)yanit.StatusCode} ({yanit.ReasonPhrase}) hatası döndürdü.",
+                        kronometre.ElapsedMilliseconds);
                 }
-                else if (statusProp.ValueKind == JsonValueKind.String && int.TryParse(statusProp.GetString(), out int strStatus))
-                {
-                    durumKodu = strStatus;
-                }
+
+                return YanitJsonCozumle(metin, kaynakDilKodu, hedefDilKodu, jsonIcerik, kronometre.ElapsedMilliseconds);
             }
-
-            string? ayrinti = kok.TryGetProperty("responseDetails", out JsonElement detailsProp)
-                ? detailsProp.GetString()
-                : null;
-
-            if (durumKodu != 200)
-            {
-                return CeviriSonucu.Hata(
-                    metin,
-                    kaynakDilKodu,
-                    hedefDilKodu,
-                    $"API çeviri hatası (Kod {durumKodu}): {ayrinti ?? "Bilinmeyen servis hatası"}",
-                    kronometre.ElapsedMilliseconds);
-            }
-
-            if (!kok.TryGetProperty("responseData", out JsonElement responseData) ||
-                !responseData.TryGetProperty("translatedText", out JsonElement translatedProp))
-            {
-                return CeviriSonucu.Hata(
-                    metin,
-                    kaynakDilKodu,
-                    hedefDilKodu,
-                    "API yanıtında beklenen 'responseData.translatedText' alanı bulunamadı.",
-                    kronometre.ElapsedMilliseconds);
-            }
-
-            string cevrilen = WebUtility.HtmlDecode(translatedProp.GetString() ?? string.Empty);
-            double eslesme = responseData.TryGetProperty("match", out JsonElement matchProp) && matchProp.ValueKind == JsonValueKind.Number
-                ? matchProp.GetDouble()
-                : 0.0;
-
-            return new CeviriSonucu
-            {
-                Basarili = true,
-                KaynakMetin = metin,
-                CevrilenMetin = cevrilen,
-                KaynakDil = kaynakDilKodu,
-                HedefDil = hedefDilKodu,
-                EslesmeOrani = eslesme,
-                SureMs = kronometre.ElapsedMilliseconds
-            };
         }
         catch (HttpRequestException ex)
         {
@@ -175,5 +137,70 @@ public class CeviriServisi
                 $"Beklenmeyen bir hata oluştu: {ex.Message}",
                 kronometre.ElapsedMilliseconds);
         }
+    }
+
+    private static CeviriSonucu YanitJsonCozumle(
+        string metin,
+        string kaynakDilKodu,
+        string hedefDilKodu,
+        string jsonIcerik,
+        long sureMs)
+    {
+        using JsonDocument doc = JsonDocument.Parse(jsonIcerik);
+        JsonElement kok = doc.RootElement;
+
+        int durumKodu = 200;
+        if (kok.TryGetProperty("responseStatus", out JsonElement statusProp))
+        {
+            if (statusProp.ValueKind == JsonValueKind.Number && statusProp.TryGetInt32(out int parsedStatus))
+            {
+                durumKodu = parsedStatus;
+            }
+            else if (statusProp.ValueKind == JsonValueKind.String && int.TryParse(statusProp.GetString(), out int strStatus))
+            {
+                durumKodu = strStatus;
+            }
+        }
+
+        string? ayrinti = kok.TryGetProperty("responseDetails", out JsonElement detailsProp)
+            ? detailsProp.GetString()
+            : null;
+
+        if (durumKodu != 200)
+        {
+            return CeviriSonucu.Hata(
+                metin,
+                kaynakDilKodu,
+                hedefDilKodu,
+                $"API çeviri hatası (Kod {durumKodu}): {ayrinti ?? "Bilinmeyen servis hatası"}",
+                sureMs);
+        }
+
+        if (!kok.TryGetProperty("responseData", out JsonElement responseData) ||
+            !responseData.TryGetProperty("translatedText", out JsonElement translatedProp))
+        {
+            return CeviriSonucu.Hata(
+                metin,
+                kaynakDilKodu,
+                hedefDilKodu,
+                "API yanıtında beklenen 'responseData.translatedText' alanı bulunamadı.",
+                sureMs);
+        }
+
+        string cevrilen = WebUtility.HtmlDecode(translatedProp.GetString() ?? string.Empty);
+        double eslesme = responseData.TryGetProperty("match", out JsonElement matchProp) && matchProp.ValueKind == JsonValueKind.Number
+            ? matchProp.GetDouble()
+            : 0.0;
+
+        return new CeviriSonucu
+        {
+            Basarili = true,
+            KaynakMetin = metin,
+            CevrilenMetin = cevrilen,
+            KaynakDil = kaynakDilKodu,
+            HedefDil = hedefDilKodu,
+            EslesmeOrani = eslesme,
+            SureMs = sureMs
+        };
     }
 }

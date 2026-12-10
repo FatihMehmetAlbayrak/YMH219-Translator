@@ -418,7 +418,7 @@ partial class MainForm
             WrapContents = false
         };
 
-        _btnOrnekMetin = OlusturKucukButon("✨ Örnek Cümle", Color.FromArgb(241, 245, 249), Color.FromArgb(51, 65, 85), 112);
+        _btnOrnekMetin = OlusturKucukButon("✨ Örnek", Color.FromArgb(241, 245, 249), Color.FromArgb(51, 65, 85), 96);
         _btnOrnekMetin.Click += (_, _) => OrnekCumleYukle();
 
         _btnKaynakTemizle = OlusturKucukButon("🧹 Temizle", Color.FromArgb(254, 226, 226), Color.FromArgb(185, 28, 28), 96);
@@ -500,10 +500,10 @@ partial class MainForm
             WrapContents = false
         };
 
-        _btnSesliOku = OlusturKucukButon("🔊 Sesli Oku", Color.FromArgb(224, 231, 255), Color.FromArgb(55, 48, 163), 104);
+        _btnSesliOku = OlusturKucukButon("🔊 Sesli Oku", Color.FromArgb(224, 231, 255), Color.FromArgb(55, 48, 163), 116);
         _btnSesliOku.Click += (_, _) => SesliOkuKomutu();
 
-        _btnKopyala = OlusturKucukButon("📋 Kopyala", Color.FromArgb(220, 252, 231), Color.FromArgb(22, 101, 52), 96);
+        _btnKopyala = OlusturKucukButon("📋 Kopyala", Color.FromArgb(220, 252, 231), Color.FromArgb(22, 101, 52), 106);
         _btnKopyala.Click += (_, _) => KopyalaKomutu();
 
         sagButonlar.Controls.Add(_btnSesliOku);
@@ -576,10 +576,10 @@ partial class MainForm
             WrapContents = false
         };
 
-        _btnGecmisDisaAktar = OlusturKucukButon("📄 .TXT Kaydet", Color.FromArgb(241, 245, 249), Color.FromArgb(51, 65, 85), 114);
+        _btnGecmisDisaAktar = OlusturKucukButon("📄 .TXT Kaydet", Color.FromArgb(241, 245, 249), Color.FromArgb(51, 65, 85), 124);
         _btnGecmisDisaAktar.Click += (_, _) => GecmisTxtDisaAktarDialog();
 
-        _btnGecmisTemizle = OlusturKucukButon("🗑️ Geçmişi Sil", Color.FromArgb(254, 226, 226), Color.FromArgb(185, 28, 28), 114);
+        _btnGecmisTemizle = OlusturKucukButon("🗑️ Geçmişi Sil", Color.FromArgb(254, 226, 226), Color.FromArgb(185, 28, 28), 124);
         _btnGecmisTemizle.Click += (_, _) => GecmisTemizleKomutu();
 
         gecmisButonlar.Controls.Add(_btnGecmisDisaAktar);
