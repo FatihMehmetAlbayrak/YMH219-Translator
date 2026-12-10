@@ -36,11 +36,15 @@ MyMemory Web API üzerinden asenkron çeviri (`TR -> EN`, `EN -> DE`) ve `Data/c
 - **Kapsüllenmiş Servis Katmanı (`CeviriServisi`):** HTTP isteği, URL kodlama, `System.Text.Json` ile `responseData.translatedText` çözümleme, HTML entity çözme (`WebUtility.HtmlDecode`) ve istisna yakalama tamamen `CeviriServisi` sınıfında kapsüllenmiştir.
 - **Ağ ve Girdi Hata Yönetimi:** Boş metin girişi, zaman aşımı (`TaskCanceledException`), ağ kopması (`HttpRequestException`) veya geçersiz JSON yanıtı (`JsonException`) durumlarında uygulama kapanmaz; kırmızı bildirim bandı ve durum çubuğu ile kullanıcıyı bilgilendirir.
 
-### 🌟 İsteğe Bağlı Geliştirmeler (Bonus Özellikler)
-- 🕘 **Çeviri Geçmişi ve JSON Kalıcılığı (`GecmisServisi`):** Başarılı her çeviri `List<CeviriKaydi>` koleksiyonuna eklenir ve `Data/ceviri_gecmisi.json` dosyasına kaydedilir; geçmiş satırına çift tıklandığında ilgili metin ve diller editöre geri yüklenir. Ayrıca geçmiş `.txt` olarak dışa aktarılabilir.
-- 🌐 **Hazır Dil Çiftleri Menüsü & Hızlı Değiştirme (`⇄`):** Üst menüden sık kullanılan dil çiftleri tek tıkla seçilebilir ve `⇄` butonuyla kaynak-hedef diller yer değiştirilebilir.
+### 🌟 İsteğe Bağlı Geliştirmeler (Bonus & Tasarım Eklentileri)
+- 📖 **Alternatif Anlamlar & Eşleşme Oranları (`matches`):** MyMemory API'den dönen alternatif çeviriler ve eşleşme yüzdeleri sağ alt listede gösterilir; çift tıklandığında çeviri alanına uygulanır.
+- 🎨 **Koyu / Açık Tema (Dark Mode) & Özel Çizimli Geçmiş Kartları:** Üst bardaki `🌙 Koyu` düğmesiyle tüm arayüz koyu temaya geçirilebilir; geçmiş listesi `OwnerDrawFixed` ile dil çifti rozetli modern kartlar şeklinde çizilir.
+- 🌐 **Hızlı Hedef Dil Çipleri & Hazır Dil Çiftleri Menüsü:** Tek tıkla dil seçimi çipleri (`🇬🇧`, `🇩🇪`, `🇫🇷`, `🇪🇸`, `🇹🇷`, `🇯🇵`) ve `⇄` dilleri yer değiştirme butonu.
+- 🔎 **Yazı Boyutu (`A+` / `A-`), `📌 Sabitle (TopMost)` ve `▾ Daralt`:** Okunabilirlik ve pencere odak kontrolü.
+- 🕘 **Çeviri Geçmişi ve JSON Kalıcılığı (`GecmisServisi`):** Başarılı her çeviri `List<CeviriKaydi>` koleksiyonuna eklenir ve `Data/ceviri_gecmisi.json` dosyasına kaydedilir; geçmiş `.txt` olarak dışa aktarılabilir.
 - 🔊 **Çevrilen Metni Sesli Okutma (`SesServisi`):** Çeviri sonucu Windows yerleşik `SAPI.SpVoice` motoru aracılığıyla arayüzü bloklamadan seslendirilebilir.
-- 📡 **Çevrimdışı Ağ Hatası Test Modu:** `Ağ & Yardım` menüsünden veya üst rozetten çevrimdışı durum simüle edilerek hata yönetimi canlı olarak test edilebilir.
+- 🚀 **Hızlı Başlatıcı (`start.bat`):** Tek tıkla derleyip uygulamayı başlatan batch betiği.
+- 📡 **Çevrimdışı Ağ Hatası Test Modu:** `Görünüm, Ağ & Yardım` menüsünden veya üst rozetten çevrimdışı durum simüle edilerek hata yönetimi canlı olarak test edilebilir.
 
 ---
 

@@ -192,6 +192,38 @@ public class CeviriServisi
             ? matchProp.GetDouble()
             : 0.0;
 
+        var alternatifler = new List<AlternatifCeviri>();
+        if (kok.TryGetProperty("matches", out JsonElement matchesProp) && matchesProp.ValueKind == JsonValueKind.Array)
+        {
+            foreach (JsonElement item in matchesProp.EnumerateArray())
+            {
+                string? altCeviri = item.TryGetProperty("translation", out JsonElement tProp) ? tProp.GetString() : null;
+                string? altKaynak = item.TryGetProperty("segment", out JsonElement sProp) ? sProp.GetString() : null;
+                double altEslesme = item.TryGetProperty("match", out JsonElement mProp) && mProp.ValueKind == JsonValueKind.Number
+                    ? mProp.GetDouble()
+                    : 0.0;
+
+                if (!string.IsNullOrWhiteSpace(altCeviri))
+                {
+                    string temizCeviri = WebUtility.HtmlDecode(altCeviri).Trim();
+                    if (!alternatifler.Any(a => string.Equals(a.Ceviri, temizCeviri, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        alternatifler.Add(new AlternatifCeviri
+                        {
+                            Kaynak = WebUtility.HtmlDecode(altKaynak ?? string.Empty).Trim(),
+                            Ceviri = temizCeviri,
+                            Eslesme = altEslesme
+                        });
+                    }
+                }
+
+                if (alternatifler.Count >= 5)
+                {
+                    break;
+                }
+            }
+        }
+
         return new CeviriSonucu
         {
             Basarili = true,
@@ -200,6 +232,7 @@ public class CeviriServisi
             KaynakDil = kaynakDilKodu,
             HedefDil = hedefDilKodu,
             EslesmeOrani = eslesme,
+            Alternatifler = alternatifler,
             SureMs = sureMs
         };
     }
