@@ -43,7 +43,6 @@ MyMemory Web API üzerinden asenkron çeviri (`TR -> EN`, `EN -> DE`) ve `Data/c
 - 🔎 **Yazı Boyutu (`A+` / `A-`), `📌 Sabitle (TopMost)` ve `▾ Daralt`:** Okunabilirlik ve pencere odak kontrolü.
 - 🕘 **Çeviri Geçmişi ve JSON Kalıcılığı (`GecmisServisi`):** Başarılı her çeviri `List<CeviriKaydi>` koleksiyonuna eklenir ve `Data/ceviri_gecmisi.json` dosyasına kaydedilir; geçmiş `.txt` olarak dışa aktarılabilir.
 - 🔊 **Çevrilen Metni Sesli Okutma (`SesServisi`):** Çeviri sonucu Windows yerleşik `SAPI.SpVoice` motoru aracılığıyla arayüzü bloklamadan seslendirilebilir.
-- 🚀 **Hızlı Başlatıcı (`start.bat`):** Tek tıkla derleyip uygulamayı başlatan batch betiği.
 - 📡 **Çevrimdışı Ağ Hatası Test Modu:** `Görünüm, Ağ & Yardım` menüsünden veya üst rozetten çevrimdışı durum simüle edilerek hata yönetimi canlı olarak test edilebilir.
 
 ---
